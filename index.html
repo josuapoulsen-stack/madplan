@@ -54,6 +54,11 @@ header{color:#fff;position:relative;overflow:hidden}
 </style>
 <div data-v="indkoeb" hidden>
 <header id="itop"><div class="in"><div style="display:flex;justify-content:space-between;align-items:flex-end"><h1>Indkøb</h1><div class="stor" id="pris2" style="font-size:44px;color:var(--r)"></div></div><div class="spor" style="margin-top:18px"><i id="kurvbar"></i></div><p id="kurv" style="margin-top:8px;font-weight:600"></p></div></header>
+<style>#faelles{background:var(--mint);padding:14px 0}#faelles input{font:inherit;width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--p);border-radius:8px;background:#fff;color:var(--ink);margin:6px 0 10px}#faelles summary{padding:8px 0}#fstatus{font-weight:700}</style>
+<section id="faelles"><div class="in"><p id="fstatus" role="status">Listen gemmes på denne telefon.</p><p id="ftekst" class="lille"></p>
+<div id="fny" hidden><button type="button" id="flav" style="margin:10px 0 4px">Handl sammen: lav vores link</button></div>
+<details id="fdel" hidden><summary>Link til den anden telefon</summary><label for="flink">Send kun linket til hinanden. Alle med linket kan ændre listen.</label><input id="flink" readonly><div class="rk"><button type="button" id="fsend">Del linket</button><button type="button" class="tom" id="fstop">Stop deling her</button></div></details>
+<details id="ffaa" hidden><summary>Har du fået et link?</summary><label for="fkode">Indsæt linket her</label><input id="fkode" autocomplete="off"><button type="button" id="fbrug">Brug linket</button></details></div></section>
 <div class="in felt" style="padding-inline:20px"><div class="to" id="lister"></div><p class="lille" style="margin-top:18px">Gul pris er et avistilbud. <span id="note"></span></p><button type="button" class="tom" id="nulstil" style="margin-top:14px">Fjern alle flueben</button></div>
 </div>
 
@@ -101,6 +106,7 @@ const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElemen
 const knap=(x,c,f,id)=>{const b=el('button',c,x);b.type='button';b.onclick=f;if(id)b.id=id;return b};
 const tal=n=>n.toLocaleString('da-DK'),kr=n=>tal(n)+' kr.';
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k))||{};localStorage.setItem(k,JSON.stringify(v))}catch{return{}}};
+const lsR=ls;let faelles=null;
 const trin=(m)=>{const k=el('div'),o=el('ol');m.trin.forEach(t=>o.append(el('li','',t)));k.append(el('p','',m.ingredienser),o);return k};
 // Tegninger til retterne. Feltet "billede" i uge.json vælger en af dem.
 const A={tacos:'<path d="M122 108c2-26 22-42 44-38 16 2 24 12 28 24z" fill="#8a3a97"/><path d="M126 110c6-22 20-32 38-30 14 2 22 10 26 18z" fill="#5fae4b"/><path d="M134 108c6-16 16-22 30-21 10 1 18 6 22 12z" fill="#fff"/><path d="M118 118a40 40 0 0 1 76-22z" fill="#ffcf6e" transform="translate(6 10)"/><path d="M163 130c2-26 24-42 46-38 14 2 22 12 26 22z" fill="#8a3a97"/><path d="M167 130c6-22 22-32 40-29 14 2 20 8 24 16z" fill="#5fae4b"/><path d="M175 128c6-16 18-22 32-20 10 1 16 5 20 11z" fill="#fff"/><path d="M160 138a40 40 0 0 1 74-26z" fill="#ffcf6e" transform="translate(4 10)"/><circle cx="138" cy="62" r="15" fill="#7cc242"/><circle cx="138" cy="62" r="11" fill="#d9f0a8"/>',
@@ -120,6 +126,7 @@ const run=async()=>{
 const r=await fetch('uge.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json(),U=d.uge;
 const per=d.periode.replace(/^Aftensmad /,'');$('titel').textContent=d.titel;$('periode').textContent=per[0].toUpperCase()+per.slice(1);$('note').textContent=d.note||'';$('opdateret').textContent=d.opdateret||'';
 const K={kob:'madplan-'+U,valg:'madplan-valg-'+U,fra:'madplan-morgen-'+U,rest:'madplan-rest-'+U,tur:'madplan-motion-'+U,ryg:'madplan-ryg-'+U,lavet:'madplan-lavet-'+U,maerke:'madplan-maerker',vis:'madplan-vis'};
+const ls=(k,v)=>{const x=lsR(k,v);if(v!==undefined)meld(k,v);return x};
 const kob=ls(K.kob),gemt=ls(K.valg),fra=ls(K.fra),rv=ls(K.rest),tur=ls(K.tur),ryg=ls(K.ryg),lavet=ls(K.lavet),maerke=ls(K.maerke),vis=ls(K.vis);
 const dage=Object.keys(d.dage),valg={},mm=d.morgenmad||[],RR=d.rester||{};dage.forEach(x=>valg[x]=d.retter[gemt[x]]?gemt[x]:d.dage[x]);rv.ids=(rv.ids||[]).filter(x=>RR[x]);
 let dag=uge(new Date())===U?dage[(new Date().getDay()+6)%7]||dage[0]:dage[0],bytter=false,rnr=0,pil='';
@@ -192,11 +199,62 @@ let ur;const tegn=id=>{mad();restmad();indkob();motion();const nye=maerker();if(
 const morgen=()=>{$('morgen').hidden=!mm.length;$('morgenliste').replaceChildren(...mm.map(x=>{const b=el('details'),s=el('summary'),l=el('label','tjek'),c=el('input');s.append(el('span','',x.navn),el('span','',(x.info.match(/\d+ morgene?r?/)||[''])[0]));c.type='checkbox';c.id='m0-'+x.id;c.checked=!fra[x.id];c.onchange=()=>{fra[x.id]=!c.checked;ls(K.fra,fra);tegn()};l.append(c,el('span','','Med på indkøbslisten'));b.append(s,el('p','soft',info(x.info,kal(x))),l,trin(x));if(x.mere)b.append(el('p','','Til den store appetit: '+x.mere));const q=el('div');q.style.height='12px';b.append(q);return b}))};
 $('kcalknap').onclick=()=>{vis.skjul=!vis.skjul;ls(K.vis,vis);morgen();tegn('kcalknap')};
 $('nulstil').onclick=()=>{for(const k in kob)delete kob[k];ls(K.kob,kob);tegn('nulstil')};
+const O={kob,valg,fra,rest:rv,tur,ryg,lavet},KS='madplan-synk-'+U,synk=lsR(KS),J=JSON.stringify;
+const flad=n=>n==='rest'?{ids:rv.ids.length?rv.ids:null}:n==='valg'?Object.fromEntries(dage.map(x=>[x,valg[x]===d.dage[x]?null:valg[x]])):O[n];
+Object.keys(O).forEach(n=>Object.entries(flad(n)).forEach(([x,y])=>{if(y&&!synk[n+'|'+x])synk[n+'|'+x]=[1,y]}));lsR(KS,synk);
+let send=()=>{};
+const meld=k=>{const n=Object.keys(O).find(x=>K[x]===k);if(!n)return;const o=flad(n),p=n+'|';let ny=false;
+  new Set([...Object.keys(o),...Object.keys(synk).filter(x=>x.startsWith(p)).map(x=>x.slice(p.length))]).forEach(x=>{const y=o[x]||null,c=synk[p+x];if(J(y)!==J(c?c[1]:null)){synk[p+x]=[Math.max(Date.now(),(c?c[0]:0)+1),y];ny=true}});
+  if(ny){lsR(KS,synk);send()}};
+const nyere=(a,b)=>!b||a[0]>b[0]||a[0]===b[0]&&J(a[1])>J(b[1]);
+const modtag=m=>{const ram=new Set;if(!m||typeof m!=='object')return true;
+  Object.entries(m).forEach(([k,c])=>{const i=k.indexOf('|'),n=k.slice(0,i),x=k.slice(i+1);if(!Object.hasOwn(O,n)||!x||x==='__proto__'||k.length>200||!Array.isArray(c)||!Number.isFinite(c[0])||c[0]>Date.now()+864e5||!nyere(c,synk[k]))return;
+    const y=c[1]??null;synk[k]=[c[0],y];ram.add(n);
+    if(n==='valg'){if(dage.includes(x))valg[x]=Object.hasOwn(d.retter,y||'')?y:d.dage[x]}else if(n==='rest')rv.ids=(Array.isArray(y)?y:[]).filter(z=>Object.hasOwn(RR,z));else if(y)O[n][x]=y;else delete O[n][x]});
+  if(ram.size){ram.forEach(n=>lsR(K[n],O[n]));lsR(KS,synk);const a=document.activeElement?.id;
+    if([...ram].every(n=>n==='kob'))indkob(),maerker();else if([...ram].every(n=>n==='tur'||n==='ryg'))motion(),maerker();else{if(ram.has('fra'))morgen();tegn()}
+    if(a&&document.activeElement?.id!==a)$(a)?.focus({preventScroll:true})}
+  return Object.keys(synk).some(k=>!m[k]||nyere(synk[k],m[k]))};
 const nr=+U.split('-')[1];$('soejler').replaceChildren(...[[1,2,'30',32],[3,4,'65',62],[5,8,'100',96],[9,12,'130-190',150]].map(([a,b,t,h])=>{const nu=U.startsWith('2027')&&nr>=a&&nr<=b,w=el('div',nu?'nu':''),i=el('i');i.style.height=h+'px';w.append(el('b','',t+(nu?' nu':'')),i,el('span','','Uge '+a+'-'+b));return w}));
-morgen();tegn()};
+morgen();tegn();
+faelles?.({U,hent:()=>synk,modtag,klar:f=>{send=f}})};
+// Deling: hver ændring har et tidsstempel, og den nyeste vinder, så to telefoner altid ender med det samme.
 const side=()=>{const M={'#mad':'mad','#indkoeb':'indkoeb','#bevaegelse':'bevaegelse','#maerker-side':'maerker'},n=M[location.hash]||'mad';document.querySelectorAll('[data-v]').forEach(x=>x.hidden=x.dataset.v!==n);document.querySelectorAll('nav a').forEach(a=>M[a.hash]===n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)};
 addEventListener('hashchange',side);side();
 run().catch(()=>{$('periode').textContent='Planen kunne ikke hentes. Prøv at genindlæse siden.'});
+// På siden i Claude deles listen gennem sidens egen database. På GitHub sendes den krypteret gennem to åbne MQTT-servere.
+const fs=(a,b)=>{$('fstatus').textContent=a;$('ftekst').textContent=b||''};
+const START=new Promise(f=>{faelles=f});
+const iClaude=async()=>{const db=await window.claude.use('db');if(!db)return fs('Listen gemmes kun på denne telefon.','Log ind i Claude for at dele den.');const h=await START,doc=db.doc('delt/uge');let klar=false,i=false,igen=false;
+  const skriv=async()=>{if(!klar)return;if(i){igen=true;return}i=true;try{await doc.set({u:h.U,m:{...h.hent()}});ok()}catch{fs('Flueben gemmes kun på denne telefon lige nu.','Du skal måske have redigeringsadgang til siden.')}i=false;if(igen){igen=false;skriv()}};
+  const ok=()=>fs('Delt liste','Alle med redigeringsadgang til siden ser de samme valg og flueben.');let t;h.klar(()=>{clearTimeout(t);t=setTimeout(skriv,250)});
+  const ur=setTimeout(()=>fs('Den delte liste kan ikke nås lige nu.','Flueben gemmes her og sendes senere.'),10000);
+  doc.onSnapshot(x=>{const y=x.data(),samme=y&&y.u===h.U,mere=samme?h.modtag(y.m):Object.keys(h.hent()).length>0;if(x.metadata.fromCache)return;clearTimeout(ur);ok();klar=!(y&&y.u>h.U);if(klar&&mere&&!x.metadata.hasPendingWrites)skriv()},()=>{clearTimeout(ur);fs('Den delte liste kan ikke nås lige nu.','Genindlæs siden for at prøve igen.')})};
+const HJ='madplan-hjem',KO=/^[0-9a-f]{32}$/,hjem=()=>{const k=lsR(HJ).kode;return KO.test(k||'')?k:''},link=k=>location.origin+location.pathname+'#hjem-'+k;
+let luk=null;const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),te=new TextEncoder();
+const lib=()=>window.mqtt?Promise.resolve():new Promise((f,g)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';x.integrity='sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W';x.crossOrigin='anonymous';x.onload=f;x.onerror=()=>{x.remove();g()};document.head.append(x)});
+const vis=()=>{const k=hjem();$('fny').hidden=$('ffaa').hidden=!!k;$('fdel').hidden=!k;$('flink').value=k?link(k):'';if(!k)fs('Listen gemmes kun på denne telefon.','Lav et link, så ser I samme madplan og flueben på begge telefoner. Det sendes krypteret gennem to gratis, åbne servere.')};
+const forbind=async()=>{luk?.();luk=null;vis();const kode=hjem();if(!kode)return;let doed=false,cl=[],t,prv;luk=()=>{doed=true;clearTimeout(t);clearTimeout(prv);cl.forEach(o=>o.m.end(true))};
+  const st=()=>{if(!doed)cl.some(o=>o.ok)?fs('Delt liste, forbundet','Flueben vises på begge telefoner med det samme.'):fs('Delt liste, ingen forbindelse lige nu','Flueben gemmes her og sendes, når der er net.')};st();
+  const h=await START;try{await lib()}catch{if(!doed)prv=setTimeout(forbind,15000);return}
+  const sha=x=>crypto.subtle.digest('SHA-256',te.encode(x+kode)),T='madplan-hjem/'+hex(await sha('emne:')).slice(0,40),key=await crypto.subtle.importKey('raw',await sha('noegle:'),'AES-GCM',false,['encrypt','decrypt']);if(doed)return;let stop=false;
+  const push=async()=>{const x=JSON.stringify({u:h.U,m:h.hent()});for(const o of cl)if(o.ok&&!stop&&o.sidst!==x){o.sidst=x;const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(x))),b=new Uint8Array(12+c.length);b.set(iv);b.set(c,12);if(!doed)o.m.publish(T,mqtt.Buffer?mqtt.Buffer.from(b):b,{retain:true,qos:1},e=>{if(e)o.sidst=''})}};
+  h.klar(()=>{clearTimeout(t);t=setTimeout(push,200)});
+  cl=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'].map(u=>{const m=mqtt.connect(u,{reconnectPeriod:4000,connectTimeout:10000,keepalive:30}),o={m,ok:false,sidst:''};
+    m.on('connect',()=>m.subscribe(T,{qos:1},e=>{if(e||doed)return;setTimeout(()=>{if(doed||!m.connected)return;o.ok=true;o.sidst='';st();if(Object.keys(h.hent()).length)push()},1200)}));m.on('close',()=>{o.ok=false;st()});m.on('error',()=>{});
+    m.on('message',async(x,b)=>{if(x!==T||b.length>60000)return;try{const y=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));if(doed)return;
+      if(y.u>h.U){stop=true;fs('Der er kommet en ny madplan.','Genindlæs siden for at se den.')}else if(y.u===h.U?h.modtag(y.m):Object.keys(h.hent()).length){o.sidst='';if(o.ok){clearTimeout(t);t=setTimeout(push,200)}}}catch{}});return o});
+  luk=()=>{doed=true;clearTimeout(t);cl.forEach(o=>o.m.end(true))};vaagn=()=>cl.forEach(o=>o.m.connected||o.m.reconnect())};
+let vaagn=()=>{};document.addEventListener('visibilitychange',()=>{if(!document.hidden)vaagn()});
+const brug=k=>{lsR(HJ,{kode:k});forbind();$('nyt').textContent='Nu deler I madplan og indkøbsliste';$('nyt').hidden=false;setTimeout(()=>$('nyt').hidden=true,4000)};
+const kodeI=x=>(x.match(/(?:#hjem-|^)([0-9a-f]{32})$/)||[])[1];
+if(window.claude?.use)iClaude().catch(()=>fs('Den delte liste kan ikke nås lige nu.'));
+else{const H=()=>{const k=kodeI(location.hash);if(!k||k===hjem())return;if(!hjem())brug(k);else{$('ffaa').hidden=false;$('ffaa').open=true;$('fkode').value=link(k);location.hash='#indkoeb'}};
+  $('flav').onclick=()=>{brug(hex(crypto.getRandomValues(new Uint8Array(16))));$('fdel').open=true};
+  $('fbrug').onclick=()=>{const k=kodeI($('fkode').value.trim());if(k){$('fkode').value='';brug(k)}else fs('Linket ser ikke rigtigt ud.','Kopiér hele linket fra den anden telefon.')};
+  $('fstop').onclick=()=>{try{localStorage.removeItem(HJ)}catch{}luk?.();luk=null;vis()};
+  $('fsend').onclick=async()=>{const u=$('flink').value;try{if(navigator.share)await navigator.share({title:'Vores madplan',url:u});else{await navigator.clipboard.writeText(u);$('fsend').textContent='Kopieret'}}catch(e){if(e.name!=='AbortError')$('flink').select()}};
+  addEventListener('hashchange',H);forbind();H()}
 // Egne retter findes kun på siden i Claude.
 const egne=async()=>{if(!window.claude?.use)return;$('egne').hidden=false;const st=t=>$('egen-status').textContent=t;st('Henter jeres retter …');const db=await window.claude.use('db');
   if(!db)return st('Egne retter kan kun gemmes, når du er logget ind i Claude.');
