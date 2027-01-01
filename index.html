@@ -40,6 +40,8 @@ nav a{flex:none;color:#fff;text-decoration:none;padding:12px 13px;min-height:48p
 </style>
 <nav aria-label="Menu"><div class="in"><a href="#mad">Mad</a><a href="#indkoeb">Indkøb</a><a href="#bevaegelse">Bevægelse</a></div></nav>
 <main><div data-v="mad"><section class="band"><div class="in"><h2>Aftensmad</h2><p class="soft">Kalorier er grove skøn og kan let svinge 20 % med mærker, olie og portioner. Spis efter appetit.</p><div id="retter"></div></div></section>
+<style>#rest{background:light-dark(#e6f0df,#1c2e24)}#restkort{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}#restkort>p,#restkort>button{grid-column:1/-1;justify-self:start}.restret{padding:18px;border-radius:10px;background:var(--bg)}.restret summary{cursor:pointer;min-height:44px;padding-top:10px;color:var(--kale);font-weight:700}.restret button{margin-top:0}</style>
+<section class="band" id="rest" hidden><div class="in"><h2>Brug resterne</h2><p id="resttekst"></p><div id="restkort"></div></div></section>
 <style>#morgen{border-top:1px solid var(--line)}#morgen details>summary{font-weight:700;cursor:pointer;min-height:44px;padding-top:9px;color:var(--kale)}#morgenliste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:26px;margin-top:20px}#morgenliste label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}#morgenliste input{width:22px;height:22px;accent-color:#17563a}</style>
 <section class="band" id="morgen" hidden><div class="in"><h2>Morgenmad</h2><div id="morgenliste"></div></div></section>
 </div><div data-v="indkoeb"><style>
@@ -90,8 +92,24 @@ const run=async()=>{
   const kd='madplan-'+d.uge,ku='madplan-valg-'+d.uge,done=ls(kd),gemt=ls(ku),dage=Object.keys(d.dage),valg={};
   dage.forEach(x=>valg[x]=d.retter[gemt[x]]?gemt[x]:d.dage[x]);
   const km='madplan-morgen-'+d.uge,fra=ls(km),mm=d.morgenmad||[];
-  const behov=v=>{const n={};[...Object.values(v).map(id=>d.retter[id]),...mm.filter(x=>!fra[x.id])].forEach(x=>Object.entries(x.varer).forEach(([k,a])=>n[k]=(n[k]||0)+a));for(const k in n)n[k]=Math.ceil(n[k]-1e-9);return n};
-  const pris=v=>Object.entries(behov(v)).reduce((s,[k,n])=>s+(d.varer[k].pris||0)*n,0);
+  const kx='madplan-rest-'+d.uge,rv=ls(kx),RR=d.rester||{};rv.ids=(rv.ids||[]).filter(x=>RR[x]);let rnr=0;
+  const brug=(v,w=rv.ids)=>{const n={};[...Object.values(v).map(id=>d.retter[id]),...mm.filter(x=>!fra[x.id]),...w.map(x=>RR[x])].forEach(x=>Object.entries(x.varer).forEach(([k,a])=>n[k]=(n[k]||0)+a));return n};
+  const behov=(v,w=rv.ids)=>{const n=brug(v,w);for(const k in n)n[k]=Math.ceil(n[k]-1e-9);return n};
+  const rest=(v,w)=>{const n=brug(v,w),o={};for(const k in n){const x=d.varer[k],a=Math.ceil(n[k]-1e-9)-n[k];if(x.enhed&&a>0.04&&(x.enhed==='g'||Math.round(a*x.maengde)>0))o[k]=a}return o};
+  const spild=v=>Object.entries(rest(v)).reduce((s,[k,a])=>s+a*(d.varer[k].pris||0),0);
+  const liste=o=>{const t=Object.entries(o).map(([k,a])=>{const x=d.varer[k],q=a*x.maengde;return (x.enhed==='g'?'ca. '+Math.max(50,Math.round(q/50)*50)+' g':Math.round(q))+' '+x.kort});return t.length>1?t.slice(0,-1).join(', ')+' og '+t.at(-1):t[0]||''};
+  const pris=(v,w)=>Object.entries(behov(v,w)).reduce((s,[k,n])=>s+(d.varer[k].pris||0)*n,0);
+  const restmad=()=>{const nu=rest(valg,[]),grund=pris(valg,[]),ids=Object.keys(RR),box=$('restkort'),har=Object.keys(nu).length;$('rest').hidden=!ids.length||!har&&!rv.ids.length;if($('rest').hidden)return;
+    const par=[...ids.map(x=>[x]),...ids.flatMap((x,i)=>ids.slice(i+1).map(y=>[x,y]))].filter(p=>rv.ids.every(x=>p.includes(x))).map(p=>{const ef=rest(valg,p);return{p,ekstra:pris(valg,p)-grund,spild:Object.entries(ef).reduce((t,[k,a])=>t+a*(d.varer[k].pris||0),0),ef}}).sort((x,y)=>(x.ekstra>0)-(y.ekstra>0)||x.spild-y.spild);
+    const z=par[rnr%par.length];
+    $('resttekst').textContent=har?'Når hverdagene er lavet, er der '+liste(nu)+' tilbage. Det kan blive til weekendens mad:':'Hverdagene bruger det hele.';
+    box.replaceChildren(...z.p.map(id=>{const m=RR[id],w=el('div','restret'),b=el('details'),k=el('div','krop'),o=el('ol'),g=el('button','',rv.ids.includes(id)?'Fjern fra weekenden':'Læg den i weekenden'),br={};
+      for(const [v,a] of Object.entries(m.varer))if(nu[v])br[v]=Math.min(a,nu[v]);
+      m.trin.forEach(t=>o.append(el('li','',t)));k.append(el('p','',m.ingredienser),o);b.append(el('summary','','Opskrift'),k);
+      g.type='button';g.id='rest-'+id;g.onclick=()=>{rv.ids=rv.ids.includes(id)?rv.ids.filter(x=>x!==id):[...rv.ids,id];rnr=0;ls(kx,rv);tegn();($('rest-'+id)||$('restny'))?.focus()};
+      w.append(el('h3','',m.navn),el('p','soft',[m.tid,kal(m)].filter(Boolean).join(' · ')));if(Object.keys(br).length)w.append(el('p','','Bruger '+liste(br)+'.'));w.append(b,g);return w}));
+    const t=liste(z.ef);box.append(el('p','',(z.ekstra>0?'Kræver køb for '+kr(z.ekstra)+' mere. ':'Kræver ingen flere varer med pris. ')+(t?'Derefter er der '+t+' tilbage. Brød og kød kan fryses, og resten passer fint til frokost.':'Så er alt det friske brugt.')));
+    if(par.length>1&&rv.ids.length<2){const n=el('button','','Vis andre forslag');n.type='button';n.id='restny';n.onclick=()=>{rnr++;restmad();$('restny').focus()};box.append(n)}};
   let aaben='';
   const bytTil=(dag,id)=>{valg[dag]=id;ls(ku,valg);aaben='';tegn();$('byt-'+dag).focus()};
   const tegn=()=>{
@@ -102,15 +120,15 @@ const run=async()=>{
       if(m.frisk){const f=el('p','soft','Kan kødet eller fisken ikke holde sig til dagen ifølge pakken, så frys det med det samme, og tø det op i køleskabet dagen før.');f.style.marginTop='10px';k.append(f)}
       b.append(s,k);const t=el('button','',aaben===dag?'Behold retten':'Byt ret');t.type='button';t.id='byt-'+dag;t.setAttribute('aria-expanded',aaben===dag);t.onclick=()=>{aaben=aaben===dag?'':dag;tegn();$('byt-'+dag).focus()};
       w.append(b,t);
-      if(aaben===dag){const nu=pris(valg),g=el('div','valg');
+      if(aaben===dag){const nu=pris(valg),sp=spild(valg),g=el('div','valg');
         Object.keys(d.retter).filter(id=>!Object.values(valg).includes(id)).map(id=>({id,diff:pris({...valg,[dag]:id})-nu})).sort((x,y)=>x.diff-y.diff).forEach(({id,diff})=>{const q=d.retter[id],c=el('button');c.type='button';
-          c.append(el('b','',q.navn),el('span','soft',[q.type,q.tid,kal(q),''].filter((x,i)=>x||i===3).join(' · ')),el('span','plus',diff===0?'samme pris':diff>0?'+'+kr(diff):kr(-diff)+' billigere'));c.onclick=()=>bytTil(dag,id);g.append(c)});w.append(g)}
+          c.append(el('b','',q.navn),el('span','soft',[q.type,q.tid,kal(q),''].filter((x,i)=>x||i===3).join(' · ')),el('span','plus',diff===0?'samme pris':diff>0?'+'+kr(diff):kr(-diff)+' billigere'));if(spild({...valg,[dag]:id})<sp-1)c.append(el('span','soft',' · mindre madspild'));c.onclick=()=>bytTil(dag,id);g.append(c)});w.append(g)}
       return w}));
     const n=behov(valg),grp={};Object.entries(d.varer).forEach(([k,v])=>{if(n[k])(grp[v.butik||'Tjek skabet, køb hvis det mangler']??=[]).push([k,v,n[k]])});
     $('lister').replaceChildren(...Object.entries(grp).map(([navn,vs])=>{const box=el('div'),sub=vs.reduce((s,[,v,a])=>s+(v.pris||0)*a,0);box.append(el('h3','',navn+(sub?' – '+kr(sub):'')));
       vs.forEach(([k,v,a])=>{const l=el('label'),c=el('input'),id=k+'*'+a;c.type='checkbox';c.id='v-'+k;c.checked=!!done[id];c.onchange=()=>{done[id]=c.checked;ls(kd,done)};
         l.append(c,el('span','',(a>1?a+' × ':'')+v.navn));if(v.tilbud)l.append(el('b','maerke','Tilbud'));if(v.pris!=null)l.append(el('b','pris',kr(v.pris*a)));box.append(l)});return box}));
-    $('sum').textContent='I alt '+kr(pris(valg))+' for varerne med pris'};
+    $('sum').textContent='I alt '+kr(pris(valg))+' for varerne med pris';restmad()};
   tegn();
   $('morgen').hidden=!mm.length;
   mm.forEach(x=>{const w=el('div'),l=el('label'),c=el('input'),b=el('details'),k=el('div','krop'),o=el('ol');c.type='checkbox';c.id='m-'+x.id;c.checked=!fra[x.id];c.onchange=()=>{fra[x.id]=!c.checked;ls(km,fra);tegn()};l.append(c,el('span','','Med på indkøbslisten'));
