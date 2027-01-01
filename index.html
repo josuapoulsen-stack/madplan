@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="da"><head><meta charset="utf-8"><title>Vores madplan</title>
-<meta name="claude:search" content="Ugentlig madplan for to med fem aftensretter og morgenmad bygget op om tilbud i Netto og Rema 1000. Man kan bytte en ret ud med et forslag, og indkøbslisten følger med. Viser opskrifter, en indkøbsliste med priser man kan krydse af, og ugens gåture. Orange top med tegnede grøntsager. Også kendt som madplan, indkøbsseddel eller tilbudsplan.">
+<meta name="claude:search" content="Ugentlig madplan for to med fem aftensretter og morgenmad bygget op om tilbud i Netto og Rema 1000. Man kan bytte en ret ud med et forslag, og indkøbslisten følger med. Viser opskrifter, en indkøbsliste med priser man kan krydse af, og har et menupunkt til bevægelse med ugens gåture, enkle styrkeøvelser og en plan for 12 uger. Orange top med tegnede grøntsager. Også kendt som madplan, indkøbsseddel eller tilbudsplan.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&display=swap">
@@ -34,10 +34,15 @@ header p{margin-top:10px;max-width:38ch}header svg{width:100%;height:auto;displa
 #retter .ret>button{margin:0}.valg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;margin-top:12px}
 .valg button{margin:0;padding:10px 14px;text-align:left;border:0;background:light-dark(#e6f0df,#1c2e24)}.valg b{display:block}.valg .plus{color:var(--kale);font-weight:700}
 </style>
-<main><section class="band"><div class="in"><h2>Aftensmad</h2><div id="retter"></div></div></section>
+<style>
+nav{position:sticky;top:0;z-index:2;background:#17563a}nav .in{display:flex;overflow-x:auto;padding:0 max(0px,calc(5vw - 16px))}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 13px;min-height:48px;border-bottom:4px solid transparent}nav a[aria-current]{border-color:#f58a2c;font-weight:700}
+</style>
+<nav aria-label="Menu"><div class="in"><a href="#mad">Mad</a><a href="#indkoeb">Indkøb</a><a href="#bevaegelse">Bevægelse</a></div></nav>
+<main><div data-v="mad"><section class="band"><div class="in"><h2>Aftensmad</h2><p class="soft">Kalorier er grove skøn og kan let svinge 20 % med mærker, olie og portioner. Spis efter appetit.</p><div id="retter"></div></div></section>
 <style>#morgen{border-top:1px solid var(--line)}#morgen details>summary{font-weight:700;cursor:pointer;min-height:44px;padding-top:9px;color:var(--kale)}#morgenliste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:26px;margin-top:20px}#morgenliste label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}#morgenliste input{width:22px;height:22px;accent-color:#17563a}</style>
 <section class="band" id="morgen" hidden><div class="in"><h2>Morgenmad</h2><div id="morgenliste"></div></div></section>
-<style>
+</div><div data-v="indkoeb"><style>
 #kob{background:light-dark(#e6f0df,#1c2e24)}
 #lister{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px}
 #kob label{display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid light-dark(#c5d6bd,#385043);cursor:pointer}
@@ -47,12 +52,27 @@ header p{margin-top:10px;max-width:38ch}header svg{width:100%;height:auto;displa
 #sum{font-size:20px;font-weight:700;margin-top:24px}button{font:inherit;min-height:44px;padding:0 18px;margin-top:14px;border:2px solid var(--kale);border-radius:8px;background:none;color:var(--ink);cursor:pointer}
 </style>
 <section class="band" id="kob"><div class="in"><h2>Indkøbsliste</h2><div id="lister"></div><p id="sum"></p><p class="soft" id="note"></p><button id="nulstil" type="button">Fjern alle flueben</button></div></section>
-<section class="band"><div class="in"><h2>Ugens bevægelse</h2><div id="motion"></div><p class="soft" style="margin-top:22px">Opdateret <span id="opdateret"></span>. Tilbud hentet fra eTilbudsavis.</p></div></section></main>
+</div><div data-v="bevaegelse"><style>
+#motion label{display:flex;gap:12px;align-items:center;min-height:52px;border-bottom:1px solid var(--line);cursor:pointer;font-size:19px}#motion input{width:24px;height:24px;flex:none;accent-color:#17563a}#motion label:has(:checked) span{text-decoration:line-through;opacity:.6}
+#trin,#oev{list-style:none;padding:0;margin:0;display:grid;gap:14px}#oev{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
+#trin li{padding:14px 16px;border-radius:8px;background:light-dark(#e6f0df,#1c2e24)}#trin li.nu{background:#f58a2c;color:#1c1407}#trin b{display:block}
+.groen{background:light-dark(#e6f0df,#1c2e24)}
+</style>
+<section class="band"><div class="in"><h2>Ugens bevægelse</h2><div id="motion"></div><p id="motionsum" style="margin-top:16px;font-weight:700"></p><p class="soft">Travl dag? 5 minutter tæller også. I skal kunne tale sammen undervejs og slutte med lidt overskud.</p></div></section>
+<section class="band groen"><div class="in"><h2>Styrke på stuegulvet</h2><p style="margin-bottom:20px">Starter i uge 3. Tag 8-10 rolige gentagelser af hver, hold en kort pause, og tag en runde mere, hvis det føles godt.</p><ul id="oev">
+<li><h3>Rejs og sæt dig</h3><p>Sid på en stabil stol med fødderne i hoftebredde. Rejs dig, og sæt dig langsomt igen. Lettere: støt med hænderne.</p></li>
+<li><h3>Armbøjning mod køkkenbordet</h3><p>Hænderne på bordkanten og kroppen lige som en planke. Sænk brystet mod bordet, og skub fra. Lettere: brug en væg.</p></li>
+<li><h3>Hofteløft</h3><p>Lig på ryggen med bøjede knæ. Løft hoften, hold et øjeblik, og sænk roligt. Lettere: løft kun halvt op.</p></li></ul></div></section>
+<section class="band"><div class="in"><h2>12 uger, lidt ad gangen</h2><ol id="trin">
+<li data-u="1-2"><b>Uge 1-2</b>10 min. gåtur, 3 dage</li><li data-u="3-4"><b>Uge 3-4</b>15 min. gåtur, 4 dage, og 5 min. styrke én gang</li><li data-u="5-8"><b>Uge 5-8</b>20 min. gåtur, 4 dage, og 10 min. styrke to gange</li><li data-u="9-12"><b>Uge 9-12</b>25-30 min. gåtur, 4-5 dage, og 15-20 min. styrke to gange</li></ol>
+<p style="margin-top:20px">Gå først videre, når det føles nemt. Byt gerne en gåtur ud med cykling, svømning, dans eller padel.</p><p class="soft" style="margin-top:10px">Stop, hvis du får brystsmerter, svimmelhed eller usædvanlig åndenød. Ring 112, hvis det er voldsomt eller ikke går over, og kontakt ellers lægen.</p></div></section></div>
+<footer class="band"><p class="in soft">Opdateret <span id="opdateret"></span>. Tilbud hentet fra eTilbudsavis.</p></footer></main>
 <script>{
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const kr=n=>n.toLocaleString('da-DK')+' kr.';
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k))||{};localStorage.setItem(k,JSON.stringify(v))}catch{return{}}};
+const kal=m=>m.kcal?'ca. '+m.kcal+' kcal pr. portion'+(m.portioner?' ('+m.portioner+' portioner)':''):'';
 const run=async()=>{
   const r=await fetch('uge.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json();
   for(const k of['titel','periode','overblik','note','opdateret'])$(k).textContent=d[k]||'';
@@ -65,7 +85,7 @@ const run=async()=>{
   const bytTil=(dag,id)=>{valg[dag]=id;ls(ku,valg);aaben='';tegn();$('byt-'+dag).focus()};
   const tegn=()=>{
     $('retter').replaceChildren(...dage.map(dag=>{const m=d.retter[valg[dag]],w=el('div','ret'),b=el('details'),s=el('summary'),n=el('div');
-      n.append(el('h3','',m.navn),el('p','soft',[m.egen?'Jeres egen ret':'',m.type,m.tid,m.tilbud].filter(Boolean).join(' · ')));s.append(el('span','dag',dag),n);
+      n.append(el('h3','',m.navn),el('p','soft',[m.egen?'Jeres egen ret':'',m.type,m.tid,kal(m),m.tilbud].filter(Boolean).join(' · ')));s.append(el('span','dag',dag),n);
       const k=el('div','krop'),o=el('ol');m.trin.forEach(t=>o.append(el('li','',t)));k.append(el('p','',m.ingredienser),o);
       if(/^https:\/\//.test(m.kilde||'')){const q=el('p'),h=el('a','kilde','Se den oprindelige opskrift');h.href=m.kilde;h.target='_blank';h.rel='noopener';q.style.marginTop='10px';q.append(h);k.append(q)}
       if(m.frisk){const f=el('p','soft','Kan kødet eller fisken ikke holde sig til dagen ifølge pakken, så frys det med det samme, og tø det op i køleskabet dagen før.');f.style.marginTop='10px';k.append(f)}
@@ -73,7 +93,7 @@ const run=async()=>{
       w.append(b,t);
       if(aaben===dag){const nu=pris(valg),g=el('div','valg');
         Object.keys(d.retter).filter(id=>!Object.values(valg).includes(id)).map(id=>({id,diff:pris({...valg,[dag]:id})-nu})).sort((x,y)=>x.diff-y.diff).forEach(({id,diff})=>{const q=d.retter[id],c=el('button');c.type='button';
-          c.append(el('b','',q.navn),el('span','soft',q.type+' · '+q.tid+' · '),el('span','plus',diff===0?'samme pris':diff>0?'+'+kr(diff):kr(-diff)+' billigere'));c.onclick=()=>bytTil(dag,id);g.append(c)});w.append(g)}
+          c.append(el('b','',q.navn),el('span','soft',[q.type,q.tid,kal(q),''].filter((x,i)=>x||i===3).join(' · ')),el('span','plus',diff===0?'samme pris':diff>0?'+'+kr(diff):kr(-diff)+' billigere'));c.onclick=()=>bytTil(dag,id);g.append(c)});w.append(g)}
       return w}));
     const n=behov(valg),grp={};Object.entries(d.varer).forEach(([k,v])=>{if(n[k])(grp[v.butik||'Tjek skabet, køb hvis det mangler']??=[]).push([k,v,n[k]])});
     $('lister').replaceChildren(...Object.entries(grp).map(([navn,vs])=>{const box=el('div'),sub=vs.reduce((s,[,v,a])=>s+(v.pris||0)*a,0);box.append(el('h3','',navn+(sub?' – '+kr(sub):'')));
@@ -83,10 +103,15 @@ const run=async()=>{
   tegn();
   $('morgen').hidden=!mm.length;
   mm.forEach(x=>{const w=el('div'),l=el('label'),c=el('input'),b=el('details'),k=el('div','krop'),o=el('ol');c.type='checkbox';c.id='m-'+x.id;c.checked=!fra[x.id];c.onchange=()=>{fra[x.id]=!c.checked;ls(km,fra);tegn()};l.append(c,el('span','','Med på indkøbslisten'));
-    x.trin.forEach(t=>o.append(el('li','',t)));k.append(el('p','',x.ingredienser),o);if(x.mere){const q=el('p','','Til den store appetit: '+x.mere);q.style.marginTop='10px';k.append(q)}b.append(el('summary','','Opskrift'),k);w.append(el('h3','',x.navn),el('p','soft',x.info),l,b);$('morgenliste').append(w)});
+    x.trin.forEach(t=>o.append(el('li','',t)));k.append(el('p','',x.ingredienser),o);if(x.mere){const q=el('p','','Til den store appetit: '+x.mere);q.style.marginTop='10px';k.append(q)}b.append(el('summary','','Opskrift'),k);w.append(el('h3','',x.navn),el('p','soft',[x.info,kal(x)].filter(Boolean).join(' · ')),l,b);$('morgenliste').append(w)});
   $('nulstil').onclick=()=>{for(const k in done)delete done[k];ls(kd,done);tegn()};
-  d.motion.forEach(t=>$('motion').append(el('p','',t)));
+  const kb='madplan-motion-'+d.uge,gjort=ls(kb),tael=()=>{const n=d.motion.filter(t=>gjort[t]).length;$('motionsum').textContent=n===d.motion.length?'Ugen er i hus. Godt gået!':n+' af '+d.motion.length+' klaret'};
+  d.motion.forEach((t,i)=>{const l=el('label'),c=el('input');c.type='checkbox';c.id='b-'+i;c.checked=!!gjort[t];c.onchange=()=>{gjort[t]=c.checked;ls(kb,gjort);tael()};l.append(c,el('span','',t));$('motion').append(l)});tael();
+  const [aar,nr]=d.uge.split('-').map(Number);document.querySelectorAll('#trin li').forEach(l=>{const [x,y]=l.dataset.u.split('-').map(Number);if(aar===2027&&nr>=x&&nr<=y){l.className='nu';l.querySelector('b').append(' (nu)')}});
 };
+const vis=()=>{const v=[...document.querySelectorAll('[data-v]')],h=location.hash.slice(1),n=v.some(x=>x.dataset.v===h)?h:'mad';v.forEach(x=>x.hidden=x.dataset.v!==n);
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const m=document.querySelector('main').offsetTop-52;if(scrollY>m)scrollTo(0,m)};
+addEventListener('hashchange',vis);vis();
 run().catch(()=>{$('periode').textContent='Planen kunne ikke hentes. Prøv at genindlæse siden.'});
 }</script>
 </body></html>
