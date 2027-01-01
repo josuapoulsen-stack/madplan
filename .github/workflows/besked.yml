@@ -1,0 +1,29 @@
+name: Besked om ny madplan
+# Sender en besked til telefonerne, når uge.json får en ny uge.
+# Kanalens navn ligger i projektets hemmelighed NTFY_KANAL.
+on:
+  push:
+    branches: [main]
+    paths: [uge.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  besked:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Send besked
+        env:
+          KANAL: ${{ secrets.NTFY_KANAL }}
+          MANUEL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          if [ -z "$KANAL" ]; then echo "NTFY_KANAL mangler, ingen besked sendt."; exit 0; fi
+          NY=$(jq -r .uge uge.json)
+          GAMMEL=$(git show HEAD~1:uge.json 2>/dev/null | jq -r .uge || true)
+          if [ "$MANUEL" != "true" ] && [ "$NY" = "$GAMMEL" ]; then echo "Samme uge, ingen besked."; exit 0; fi
+          if [ "$MANUEL" != "true" ]; then sleep 120; fi
+          jq --arg kanal "$KANAL" '{topic: $kanal, title: ("Ny madplan: " + .titel), message: ([.dage[] as $i | .retter[$i].navn] | join("\n")), click: "https://josuapoulsen-stack.github.io/madplan/"}' uge.json | curl -fsS --retry 3 -o /dev/null -d @- https://ntfy.sh
+          echo "Besked sendt."
