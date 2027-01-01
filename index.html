@@ -55,7 +55,7 @@ nav a{flex:none;color:#fff;text-decoration:none;padding:12px 13px;min-height:48p
 </div><div data-v="bevaegelse"><style>
 #motion label{display:flex;gap:12px;align-items:center;min-height:52px;border-bottom:1px solid var(--line);cursor:pointer;font-size:19px}#motion input{width:24px;height:24px;flex:none;accent-color:#17563a}#motion label:has(:checked) span{text-decoration:line-through;opacity:.6}
 #trin,#oev{list-style:none;padding:0;margin:0;display:grid;gap:14px}#oev{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
-#trin li{padding:14px 16px;border-radius:8px;background:light-dark(#e6f0df,#1c2e24)}#trin li.nu{background:#f58a2c;color:#1c1407}#trin b{display:block}
+#trin li{padding:14px 16px;border-radius:8px;background:var(--bg)}#trin li.nu{background:#f58a2c;color:#1c1407}#trin b{display:block}
 .groen{background:light-dark(#e6f0df,#1c2e24)}
 </style>
 <section class="band"><div class="in"><h2>Ugens bevægelse</h2><div id="motion"></div><p id="motionsum" style="margin-top:16px;font-weight:700"></p><p class="soft">Travl dag? 5 minutter tæller også. I skal kunne tale sammen undervejs og slutte med lidt overskud.</p></div></section>
@@ -63,7 +63,18 @@ nav a{flex:none;color:#fff;text-decoration:none;padding:12px 13px;min-height:48p
 <li><h3>Rejs og sæt dig</h3><p>Sid på en stabil stol med fødderne i hoftebredde. Rejs dig, og sæt dig langsomt igen. Lettere: støt med hænderne.</p></li>
 <li><h3>Armbøjning mod køkkenbordet</h3><p>Hænderne på bordkanten og kroppen lige som en planke. Sænk brystet mod bordet, og skub fra. Lettere: brug en væg.</p></li>
 <li><h3>Hofteløft</h3><p>Lig på ryggen med bøjede knæ. Løft hoften, hold et øjeblik, og sænk roligt. Lettere: løft kun halvt op.</p></li></ul></div></section>
-<section class="band"><div class="in"><h2>12 uger, lidt ad gangen</h2><ol id="trin">
+<style>#ryg{padding-left:24px;margin:0 0 22px;display:grid;gap:12px}#ryggang{display:flex;flex-wrap:wrap;gap:8px 24px}#ryggang label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}#ryggang input{width:24px;height:24px;accent-color:#17563a}</style>
+<section class="band"><div class="in"><h2>10 minutter til ryg og skuldre</h2><p style="margin-bottom:14px">Lav det sammen 3 gange om ugen. Start med én runde, og tag to, når det føles nemt.</p><div id="ryggang"></div>
+<ol id="ryg" style="margin-top:18px">
+<li><b>Kat og ko, 8 gange.</b> Stå på alle fire, og rund og svaj ryggen roligt.</li>
+<li><b>Modsat arm og ben, 6 pr. side.</b> Stræk dem langsomt ud fra alle fire. Lettere: stræk kun benet.</li>
+<li><b>Hofteløft, 8-10 gange.</b> Lig på ryggen med bøjede knæ, løft hoften, og sænk den roligt.</li>
+<li><b>Roning med elastik, 10 gange.</b> Sid over for hinanden med hver jeres elastik om et solidt bordben, og saml skulderbladene.</li>
+<li><b>Armglid på væg, 8 gange.</b> Stå med front mod væggen, og lad underarmene glide op og ned.</li></ol>
+<h3>Hvis fødderne driller</h3><p style="margin:4px 0 16px">Lav 8-10 tåhævninger med støtte, og stræk læggen i 30 sekunder pr. side. Del gåturen i to, eller tag cyklen.</p>
+<h3>Til nakken</h3><p style="margin:4px 0 16px">Træk hagen let tilbage, hold i 3-5 sekunder, og gentag 6-8 gange. Undgå tryk, ryk og store rulninger. Har du en nakke, der altid har været skæv eller forbøjet, så spørg en fysioterapeut eller læge først.</p>
+<p class="soft">Let ubehag er som regel okay, hvis det er væk næste dag. Gør det mere ondt, så skru ned eller spring over. Kontakt lægen ved smerter, der stråler ud i arm eller ben, føleforstyrrelser, natlige smerter eller smerter efter et fald. Søg akut hjælp ved nye lammelser, følelsesløshed i skridtet eller problemer med at styre blære eller afføring.</p></div></section>
+<section class="band groen"><div class="in"><h2>12 uger, lidt ad gangen</h2><ol id="trin">
 <li data-u="1-2"><b>Uge 1-2</b>10 min. gåtur, 3 dage</li><li data-u="3-4"><b>Uge 3-4</b>15 min. gåtur, 4 dage, og 5 min. styrke én gang</li><li data-u="5-8"><b>Uge 5-8</b>20 min. gåtur, 4 dage, og 10 min. styrke to gange</li><li data-u="9-12"><b>Uge 9-12</b>25-30 min. gåtur, 4-5 dage, og 15-20 min. styrke to gange</li></ol>
 <p style="margin-top:20px">Gå først videre, når det føles nemt. Byt gerne en gåtur ud med cykling, svømning, dans eller padel.</p><p class="soft" style="margin-top:10px">Stop, hvis du får brystsmerter, svimmelhed eller usædvanlig åndenød. Ring 112, hvis det er voldsomt eller ikke går over, og kontakt ellers lægen.</p></div></section></div>
 <footer class="band"><p class="in soft">Opdateret <span id="opdateret"></span>. Tilbud hentet fra eTilbudsavis.</p></footer></main>
@@ -107,6 +118,7 @@ const run=async()=>{
   $('nulstil').onclick=()=>{for(const k in done)delete done[k];ls(kd,done);tegn()};
   const kb='madplan-motion-'+d.uge,gjort=ls(kb),tael=()=>{const n=d.motion.filter(t=>gjort[t]).length;$('motionsum').textContent=n===d.motion.length?'Ugen er i hus. Godt gået!':n+' af '+d.motion.length+' klaret'};
   d.motion.forEach((t,i)=>{const l=el('label'),c=el('input');c.type='checkbox';c.id='b-'+i;c.checked=!!gjort[t];c.onchange=()=>{gjort[t]=c.checked;ls(kb,gjort);tael()};l.append(c,el('span','',t));$('motion').append(l)});tael();
+  const kr2='madplan-ryg-'+d.uge,ryg=ls(kr2);[1,2,3].forEach(i=>{const l=el('label'),c=el('input');c.type='checkbox';c.id='r-'+i;c.checked=!!ryg[i];c.onchange=()=>{ryg[i]=c.checked;ls(kr2,ryg)};l.append(c,el('span','',i+'. gang'));$('ryggang').append(l)});
   const [aar,nr]=d.uge.split('-').map(Number);document.querySelectorAll('#trin li').forEach(l=>{const [x,y]=l.dataset.u.split('-').map(Number);if(aar===2027&&nr>=x&&nr<=y){l.className='nu';l.querySelector('b').append(' (nu)')}});
 };
 const vis=()=>{const v=[...document.querySelectorAll('[data-v]')],h=location.hash.slice(1),n=v.some(x=>x.dataset.v===h)?h:'mad';v.forEach(x=>x.hidden=x.dataset.v!==n);
